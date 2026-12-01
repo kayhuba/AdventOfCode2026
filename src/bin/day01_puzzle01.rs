@@ -1,19 +1,7 @@
-use std::fs::File;
-use std::path::Path;
-use std::io::{self, BufRead, BufReader};
+use std::io::{Result};
+use aoc::util::{day_from_exename, read_lines};
 
-fn read_lines(path: impl AsRef<Path>) -> io::Result<Vec<String>> {
-    let file = File::open(path)?;
-    let reader = BufReader::new(file);
-    let lines = reader.lines();
-    let lines: Vec<String> = lines.map(|l| l.unwrap()).collect();
-
-    Ok(lines)
-}
-
-fn main() -> io::Result<()> {
-    let lines = read_lines("./input/day01.txt")?;
-
+fn solve_puzzle(lines: Vec<String>) -> Result<()> {
     // convert to unsigned integer list
     let mut numbers: Vec<u32> = lines.iter().map(|l| l.parse::<u32>().unwrap()).collect();
 
@@ -31,7 +19,7 @@ fn main() -> io::Result<()> {
         .map(|&same| (same[0], same.len()))
         .collect();
 
-    // order by count descending
+    // order by count ascending
     number_count.sort_unstable_by(|a, b| b.1.cmp(&a.1));
 
     // diag - chunks
@@ -57,6 +45,13 @@ fn main() -> io::Result<()> {
         .unwrap();
 
     println!("Result: {result}");
-
     Ok(())
+}
+
+fn main() -> Result<()> {
+    let day_part = day_from_exename()?;
+    let lines = read_lines(format!("./input/example_{}.txt", day_part))?;
+    // let lines = read_lines(format!("./input/{}.txt", day_part))?;
+
+    solve_puzzle(lines)
 }
