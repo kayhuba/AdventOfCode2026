@@ -1,0 +1,4 @@
+/target
+/input/*
+!/input/.gitkeep
+/.idea
