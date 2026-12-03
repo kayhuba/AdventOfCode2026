@@ -1,9 +1,13 @@
 use std::env;
 use std::fs::File;
-use std::path::Path;
-use std::io::{BufRead, BufReader, Result};
+use std::path::{Path, PathBuf};
+use std::io::{BufRead, BufReader, Result, Error};
+use regex::Regex;
+use glob::glob;
 
-pub fn day_from_exename() -> Result<String> {
+const BASE_PATH: &str = "./input";
+
+fn day_from_exename() -> Result<String> {
     let exe = env::current_exe()?;
     let name = exe.file_name().and_then(|s| s.to_str()).unwrap_or("?");
     let day_part: String = name.chars().take("dayxx".len()).collect();
@@ -11,12 +15,45 @@ pub fn day_from_exename() -> Result<String> {
     Ok(day_part)
 }
 
-pub fn puzzle_from_exename() -> Result<String> {
+fn puzzle_from_exename() -> Result<String> {
     let exe = env::current_exe()?;
     let name = exe.file_name().and_then(|s| s.to_str()).unwrap_or("?");
-    let puzzle_part: String = name.chars().take("puzzlexx".len()).collect();
+    let puzzle_re = Regex::new(r"day\d\d_(puzzle\d\d)").unwrap();
+    let captures = puzzle_re.captures(name).ok_or_else(|| Error::other("Current executable is not named as expected in dayXX_puzzleYY"))?;
+    let puzzle_part: String = captures[1].parse().unwrap();
 
     Ok(puzzle_part)
+}
+
+///
+/// Check in the file system for example files for the day and puzzle of the current executable
+///
+/// Supported file patterns:
+/// * `example_dayXX.txt`
+/// * `example_dayXX_Y.txt`
+/// * `example_dayXX_YY.txt`
+/// * `example_dayXX_puzzleYY.txt`
+/// * `example_dayXX_puzzleYY_Z.txt`
+/// * `example_dayXX_puzzleYY_ZZ.txt`
+///
+pub fn example_input_files() -> Result<Vec<PathBuf>> {
+    let day_part = day_from_exename()?;
+    let puzzle_part = puzzle_from_exename()?;
+
+    let mut example_files: Vec<PathBuf> = glob(&format!("{BASE_PATH}/example_{day_part}.txt")).unwrap().flatten().collect();
+    example_files.extend(glob(&format!("{BASE_PATH}/example_{day_part}_?.txt")).unwrap().flatten());
+    example_files.extend(glob(&format!("{BASE_PATH}/example_{day_part}_??.txt")).unwrap().flatten());
+    example_files.extend(glob(&format!("{BASE_PATH}/example_{day_part}_{puzzle_part}.txt")).unwrap().flatten());
+    example_files.extend(glob(&format!("{BASE_PATH}/example_{day_part}_{puzzle_part}_?.txt")).unwrap().flatten());
+    example_files.extend(glob(&format!("{BASE_PATH}/example_{day_part}_{puzzle_part}_??.txt")).unwrap().flatten());
+
+    Ok(example_files)
+}
+
+pub fn input_file() -> Result<String> {
+    let day_part = day_from_exename()?;
+
+    Ok(format!("{BASE_PATH}/{day_part}.txt"))
 }
 
 pub fn read_lines(path: impl AsRef<Path>) -> Result<Vec<String>> {
