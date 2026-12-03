@@ -49,7 +49,7 @@ fn solve_puzzle(lines: Vec<String>) -> Result<()> {
 }
 
 fn main() -> Result<()> {
-    for example in example_input_files()? {
+    for example in example_input_files(None)? {
         println!("{}", example.display());
         let lines = read_lines(example)?;
         solve_puzzle(lines)?;
@@ -57,5 +57,7 @@ fn main() -> Result<()> {
 
     println!("Main input file");
     let lines = read_lines(input_file()?)?;
-    solve_puzzle(lines)
+    solve_puzzle(lines)?;
+
+    Ok(())
 }

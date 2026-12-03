@@ -36,7 +36,7 @@ fn puzzle_from_exename() -> Result<String> {
 /// * `example_dayXX_puzzleYY_Z.txt`
 /// * `example_dayXX_puzzleYY_ZZ.txt`
 ///
-pub fn example_input_files() -> Result<Vec<PathBuf>> {
+pub fn example_input_files(filter: Option<&str>) -> Result<Vec<PathBuf>> {
     let day_part = day_from_exename()?;
     let puzzle_part = puzzle_from_exename()?;
 
@@ -46,6 +46,11 @@ pub fn example_input_files() -> Result<Vec<PathBuf>> {
     example_files.extend(glob(&format!("{BASE_PATH}/example_{day_part}_{puzzle_part}.txt")).unwrap().flatten());
     example_files.extend(glob(&format!("{BASE_PATH}/example_{day_part}_{puzzle_part}_?.txt")).unwrap().flatten());
     example_files.extend(glob(&format!("{BASE_PATH}/example_{day_part}_{puzzle_part}_??.txt")).unwrap().flatten());
+
+    if filter.is_some() {
+        let re = Regex::new(&format!(r"_{}\.txt", filter.unwrap())).unwrap();
+        example_files = example_files.into_iter().filter(|path| re.is_match(path.to_str().unwrap())).collect();
+    }
 
     Ok(example_files)
 }
