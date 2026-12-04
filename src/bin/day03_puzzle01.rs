@@ -25,6 +25,7 @@ fn print_forest(forest_square_size: usize, forest: &[char]) {
     }
 }
 
+/*
 fn print_square(forest_square_size: usize, start_x: usize, start_y: usize, width: usize) {
     for y in 0..forest_square_size {
         for x in 0..forest_square_size {
@@ -40,6 +41,7 @@ fn print_square(forest_square_size: usize, start_x: usize, start_y: usize, width
         println!();
     }
 }
+// */
 
 fn solve_puzzle(lines: Vec<String>) -> Result<()> {
     let (forest_square_size, forest) = read_forest(lines);

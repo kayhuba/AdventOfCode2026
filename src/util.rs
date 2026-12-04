@@ -29,23 +29,24 @@ fn puzzle_from_exename() -> Result<String> {
 /// Check in the file system for example files for the day and puzzle of the current executable
 ///
 /// Supported file patterns:
-/// * `example_dayXX.txt`
-/// * `example_dayXX_Y.txt`
-/// * `example_dayXX_YY.txt`
-/// * `example_dayXX_puzzleYY.txt`
-/// * `example_dayXX_puzzleYY_Z.txt`
-/// * `example_dayXX_puzzleYY_ZZ.txt`
+/// * `example.txt`
+/// * `example_Y.txt`
+/// * `example_YY.txt`
+/// * `example_puzzleYY.txt`
+/// * `example_puzzleYY_Z.txt`
+/// * `example_puzzleYY_ZZ.txt`
 ///
 pub fn example_input_files(filter: Option<&str>) -> Result<Vec<PathBuf>> {
     let day_part = day_from_exename()?;
     let puzzle_part = puzzle_from_exename()?;
+    let example_base_path = format!("{BASE_PATH}/examples/{day_part}");
 
-    let mut example_files: Vec<PathBuf> = glob(&format!("{BASE_PATH}/example_{day_part}.txt")).unwrap().flatten().collect();
-    example_files.extend(glob(&format!("{BASE_PATH}/example_{day_part}_?.txt")).unwrap().flatten());
-    example_files.extend(glob(&format!("{BASE_PATH}/example_{day_part}_??.txt")).unwrap().flatten());
-    example_files.extend(glob(&format!("{BASE_PATH}/example_{day_part}_{puzzle_part}.txt")).unwrap().flatten());
-    example_files.extend(glob(&format!("{BASE_PATH}/example_{day_part}_{puzzle_part}_?.txt")).unwrap().flatten());
-    example_files.extend(glob(&format!("{BASE_PATH}/example_{day_part}_{puzzle_part}_??.txt")).unwrap().flatten());
+    let mut example_files: Vec<PathBuf> = glob(&format!("{example_base_path}/example.txt")).unwrap().flatten().collect();
+    example_files.extend(glob(&format!("{example_base_path}/example_?.txt")).unwrap().flatten());
+    example_files.extend(glob(&format!("{example_base_path}/example_??.txt")).unwrap().flatten());
+    example_files.extend(glob(&format!("{example_base_path}/example_{puzzle_part}.txt")).unwrap().flatten());
+    example_files.extend(glob(&format!("{example_base_path}/example_{puzzle_part}_?.txt")).unwrap().flatten());
+    example_files.extend(glob(&format!("{example_base_path}/example_{puzzle_part}_??.txt")).unwrap().flatten());
 
     if filter.is_some() {
         let re = Regex::new(&format!(r"_{}\.txt", filter.unwrap())).unwrap();

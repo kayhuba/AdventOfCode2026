@@ -1,6 +1,6 @@
 use std::io::{Result};
 use aoc::util::{example_input_files, input_file, read_lines};
-use std::cmp::{max, min};
+use std::cmp::{min};
 
 fn read_forest(lines: Vec<String>) -> (usize, Box<[char]>) {
     // 2D array
@@ -25,6 +25,7 @@ fn print_forest(forest_square_size: usize, forest: &[char]) {
     }
 }
 
+/*
 fn print_square(forest_square_size: usize, start_x: usize, start_y: usize, width: usize) {
     for y in 0..forest_square_size {
         for x in 0..forest_square_size {
@@ -40,6 +41,7 @@ fn print_square(forest_square_size: usize, start_x: usize, start_y: usize, width
         println!();
     }
 }
+// */
 
 fn solve_puzzle(lines: Vec<String>) -> Result<()> {
     let (forest_square_size, forest) = read_forest(lines);
